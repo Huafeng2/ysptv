@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "直播电视台"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "直播电视台 · 鸿蒙版"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "直播电视台"
+    },
+    {
+      "name": "reason_internet",
+      "value": "用于加载直播页面与取流接口"
+    },
+    {
+      "name": "reason_network",
+      "value": "用于判断网络状态"
+    }
+  ]
+}

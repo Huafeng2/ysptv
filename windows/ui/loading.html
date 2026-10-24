@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
+<title>切换中</title>
+<style>
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: transparent;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    user-select: none; -webkit-font-smoothing: antialiased;
+  }
+  /* 遮罩本身负责画面，切成黑场；淡出时露出下面的播放器 */
+  #veil {
+    position: fixed; inset: 0; padding: 20px; box-sizing: border-box; overflow: hidden;
+    background: radial-gradient(130% 110% at 50% 38%, #151b25 0%, #0c0f14 55%, #090b0f 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 15px; opacity: 1; transition: opacity .38s ease;
+  }
+  #veil.out { opacity: 0; }
+
+  /* 换台遮罩：视觉语言与外壳（ui/index.html）保持一致 ——
+     品牌红圆角标识 + 玻璃高光 + 极细的品牌色信号条。 */
+  .logo {
+    width: 54px; height: 54px; border-radius: 16px;
+    background: linear-gradient(150deg, #ff4d52 0%, #e8262d 48%, #c3151c 100%);
+    display: grid; place-items: center; position: relative;
+    box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 10px 30px rgba(232, 38, 45, .32);
+    animation: pop .45s cubic-bezier(.2,.9,.3,1.3);
+  }
+  .logo::after {
+    content: ''; position: absolute; inset: 0 0 55% 0;
+    border-radius: 16px 16px 60% 60% / 16px 16px 24% 24%;
+    background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0));
+  }
+  .logo svg { position: relative; margin-left: 3px; }
+  @keyframes pop { from { transform: scale(.72); opacity: 0; } }
+
+  .name {
+    font-size: 20px; color: #f2f5fa; letter-spacing: .6px; max-width: 76%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .name small { display: block; text-align: center; margin-top: 7px;
+    font-size: 10.5px; letter-spacing: 2.4px; color: #5c6575; font-weight: 500; }
+
+  .ring {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, .1);
+    border-top-color: #ff4348; border-right-color: rgba(255, 67, 72, .45);
+    box-shadow: 0 0 24px rgba(232, 38, 45, .16), inset 0 0 12px rgba(232, 38, 45, .1);
+    animation: spin .85s linear infinite;
+    margin-top: 4px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .bar {
+    width: 184px; height: 3px; border-radius: 2px;
+    background: rgba(255, 255, 255, .06); overflow: hidden;
+  }
+  .bar i {
+    display: block; height: 100%; width: 34%; border-radius: 2px;
+    background: linear-gradient(90deg, rgba(232,38,45,.2), #ff4348, rgba(232,38,45,.2));
+    animation: slide 1.15s ease-in-out infinite;
+  }
+  @keyframes slide { 0% { transform: translateX(-130%); } 100% { transform: translateX(330%); } }
+
+  .hint { font-size: 11.5px; color: #5c6575; letter-spacing: 1.2px; }
+
+  .err { display: none; color: #ff9a9a; font-size: 12.5px; letter-spacing: .4px; max-width: 70%; text-align: center; }
+
+  /* 出问题时：收起转圈，把原因显示出来，别让人干等 */
+  #veil.bad .ring, #veil.bad .bar { display: none; }
+  #veil.bad .err { display: block; }
+
+  /* 换台时给个"信号扫描"的细横纹，读起来像电视切台 */
+  .scan {
+    position: absolute; inset: 0; pointer-events: none; opacity: .06;
+    background: repeating-linear-gradient(
+      to bottom, rgba(255,255,255,.9) 0 1px, transparent 1px 4px);
+  }
+</style>
+</head>
+<body>
+  <div id="veil">
+    <div class="scan"></div>
+    <div class="logo" aria-hidden="true">
+      <svg width="19" height="21" viewBox="0 0 11 12" fill="none">
+        <path d="M1.6 1.9c0-.7.76-1.13 1.36-.77l6.6 3.98c.6.36.6 1.24 0 1.6l-6.6 3.98c-.6.36-1.36-.07-1.36-.77V1.9Z" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="name" id="name">正在切换频道<small id="sub">SWITCHING</small></div>
+    <div class="ring"></div>
+    <div class="bar"><i></i></div>
+    <div class="hint" id="hint">正在接入直播信号…</div>
+    <div class="err" id="err"></div>
+  </div>
+
+<script>
+(function () {
+  var veil = document.getElementById('veil');
+  var nameEl = document.getElementById('name');
+  var subEl = document.getElementById('sub');
+  var hintEl = document.getElementById('hint');
+  var errEl = document.getElementById('err');
+  var hintTimer = null;
+  var HINTS = ['正在接入直播信号…', '正在缓冲画面…', '马上就好…'];
+
+  function stopHints() {
+    if (hintTimer) { clearInterval(hintTimer); hintTimer = null; }
+  }
+
+  window.__show = function (name) {
+    stopHints();
+    veil.classList.remove('out', 'bad');
+    errEl.textContent = '';
+    nameEl.childNodes[0].nodeValue = (name && name.length) ? name : '正在切换频道';
+    subEl.textContent = 'SWITCHING';
+    hintEl.textContent = HINTS[0];
+    // 转圈超过 6 秒就换个说法，让人知道没卡死
+    var i = 0;
+    var t0 = Date.now();
+    hintTimer = setInterval(function () {
+      i++;
+      hintEl.textContent = HINTS[Math.min(i, HINTS.length - 1)];
+      if (Date.now() - t0 > 30000) stopHints();
+    }, 5200);
+    // 重新触发入场动画
+    var logo = veil.querySelector('.logo');
+    logo.style.animation = 'none';
+    void logo.offsetWidth;
+    logo.style.animation = '';
+  };
+
+  window.__hide = function () {
+    stopHints();
+    veil.classList.add('out');
+  };
+
+  window.__error = function (msg) {
+    stopHints();
+    veil.classList.remove('out');
+    veil.classList.add('bad');
+    subEl.textContent = 'FAILED';
+    hintEl.textContent = '';
+    errEl.textContent = msg || '加载失败，请点侧栏「刷新」重试';
+  };
+})();
+</script>
+</body>
+</html>

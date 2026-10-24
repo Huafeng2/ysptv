@@ -1,0 +1,62 @@
+[
+  {
+    "path": "android/res/drawable-xhdpi/tv_banner.png",
+    "b64": "assets-base64/android__res__drawable-xhdpi__tv_banner.png.b64",
+    "bytes": 17728,
+    "sha256": "20e6c68dc07fea46"
+  },
+  {
+    "path": "android/res/mipmap-hdpi/ic_launcher.png",
+    "b64": "assets-base64/android__res__mipmap-hdpi__ic_launcher.png.b64",
+    "bytes": 2900,
+    "sha256": "718df9c30e50c041"
+  },
+  {
+    "path": "android/res/mipmap-mdpi/ic_launcher.png",
+    "b64": "assets-base64/android__res__mipmap-mdpi__ic_launcher.png.b64",
+    "bytes": 1867,
+    "sha256": "67885b9d32e19d76"
+  },
+  {
+    "path": "android/res/mipmap-xhdpi/ic_launcher.png",
+    "b64": "assets-base64/android__res__mipmap-xhdpi__ic_launcher.png.b64",
+    "bytes": 3837,
+    "sha256": "f39fd0f2d4b03fca"
+  },
+  {
+    "path": "android/res/mipmap-xxhdpi/ic_launcher.png",
+    "b64": "assets-base64/android__res__mipmap-xxhdpi__ic_launcher.png.b64",
+    "bytes": 5822,
+    "sha256": "0422451acd0f1153"
+  },
+  {
+    "path": "android/res/mipmap-xxxhdpi/ic_launcher.png",
+    "b64": "assets-base64/android__res__mipmap-xxxhdpi__ic_launcher.png.b64",
+    "bytes": 7856,
+    "sha256": "bab471259d65f406"
+  },
+  {
+    "path": "windows/icon.ico",
+    "b64": "assets-base64/windows__icon.ico.b64",
+    "bytes": 22148,
+    "sha256": "ae7caa41afbf68d8"
+  },
+  {
+    "path": "windows/icon.png",
+    "b64": "assets-base64/windows__icon.png.b64",
+    "bytes": 22532,
+    "sha256": "f34450992c08cf31"
+  },
+  {
+    "path": "harmony/AppScope/resources/base/media/app_icon.png",
+    "b64": "assets-base64/harmony__AppScope__resources__base__media__app_icon.png.b64",
+    "bytes": 7856,
+    "sha256": "bab471259d65f406"
+  },
+  {
+    "path": "harmony/entry/src/main/resources/base/media/icon.png",
+    "b64": "assets-base64/harmony__entry__src__main__resources__base__media__icon.png.b64",
+    "bytes": 7856,
+    "sha256": "bab471259d65f406"
+  }
+]

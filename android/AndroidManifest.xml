@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.ysptv.app"
+    android:versionCode="9"
+    android:versionName="1.5.3-tv">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!--
+      同一个 APK 手机 / 平板 / 电视盒子通吃，所以三个 feature 全部 required=false：
+        touchscreen —— 电视和盒子没有触摸屏，写成 true 会被系统挡在门外；
+        leanback    —— 电视上要能出现在 Android TV 启动器里，但手机没有它；
+        gamepad     —— 遥控器的一部分按键走手柄键值通道。
+      任意一个写 true，都会牺牲掉另一端的设备。
+    -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/tv_banner"
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true"
+        android:supportsRtl="false"
+        android:allowBackup="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!--
+          screenOrientation 保持 unspecified：手机要能竖屏用网格选台。
+          电视端在 onCreate 里锁横屏（MainActivity 的 tv 分支）。
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="unspecified"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density"
+            android:windowSoftInputMode="adjustNothing">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <!-- 手机 / 平板桌面入口 -->
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- Android TV、电视盒子启动器入口：没有它电视上根本看不到这个应用 -->
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,28 @@
+# 构建中间产物
+buildcache/
+deps/
+out/
+dist/
+tmp/
+preview/
+node_modules/
+
+# 签名密钥 —— 绝不入库
+*.keystore
+*.jks
+signing/
+
+# 备份、日志、临时截图
+*.bak
+*.bak-*
+*.log
+*.idsig
+
+# 从 base64 还原出来的图片（想保留可删掉这几行）
+# android/res/**/*.png
+# windows/icon.*
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini

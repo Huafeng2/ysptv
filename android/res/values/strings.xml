@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      桌面 / 电视启动器上显示的名字。
+      ⚠️ 改这里必须同步改 MainActivity 里的 APP_NAME 常量（界面内台名兜底文案用），
+         以及 res/drawable-xhdpi/tv_banner.png（电视横幅上印的也是这个名字）。
+    -->
+    <string name="app_name">直播电视台</string>
+</resources>

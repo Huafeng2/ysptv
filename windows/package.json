@@ -1,0 +1,9 @@
+{
+  "name": "yangshipin-tv",
+  "productName": "央视频TV",
+  "version": "1.0.0",
+  "description": "央视频电视台直播 · 快速切换电台",
+  "main": "main.js",
+  "author": "左先生",
+  "license": "MIT"
+}

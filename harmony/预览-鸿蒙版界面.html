@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>直播电视台 · 鸿蒙版界面预览</title>
+<style>
+  :root{
+    --bg:#0B0E13; --panel:#12161E; --chip:#1A1F29; --line:rgba(255,255,255,.14);
+    --text:#EDF1F7; --dim:#9FA9BA; --text3:#667187; --accent:#FF4438; --amber:#FFB01F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:#07090C; color:var(--text);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    padding:38px 22px 50px; display:flex; flex-direction:column; align-items:center; gap:30px;
+  }
+  h1{font-size:21px;font-weight:600;letter-spacing:.4px;}
+  .sub{font-size:12.5px;color:var(--text3);margin-top:-20px;}
+  .row{display:flex;gap:34px;flex-wrap:wrap;justify-content:center;align-items:flex-start;}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .cap{font-size:12.5px;color:var(--dim);}
+  .cap b{color:var(--text);font-weight:600;}
+  .phone{
+    width:300px;height:649px;border-radius:34px;padding:9px;
+    background:#15181F;border:1px solid #262B36;
+    box-shadow:0 18px 48px rgba(0,0,0,.65);
+  }
+  .screen{
+    width:100%;height:100%;border-radius:26px;overflow:hidden;position:relative;
+    background:var(--bg);display:flex;flex-direction:column;
+  }
+
+  /* -------- 画面 -------- */
+  .video{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 30% 22%, rgba(90,120,180,.34), transparent 58%),
+      radial-gradient(ellipse at 76% 72%, rgba(180,90,70,.26), transparent 55%),
+      linear-gradient(168deg,#1B2432 0%,#0E131B 52%,#080A0E 100%);
+  }
+  .video::after{
+    content:"";position:absolute;inset:0;
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px);
+  }
+  .vtag{
+    position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+    text-align:center;color:rgba(255,255,255,.30);
+  }
+  .vtag .big{font-size:29px;font-weight:700;letter-spacing:2px;}
+  .vtag .small{font-size:10px;letter-spacing:5px;margin-top:5px;color:rgba(255,255,255,.20);}
+  .live{
+    position:absolute;right:14px;bottom:12px;display:flex;align-items:center;gap:5px;
+    font-size:9px;color:rgba(255,255,255,.62);letter-spacing:1px;
+  }
+  .live i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block;}
+
+  /* -------- 顶栏 -------- */
+  .top{
+    position:relative;z-index:3;padding:40px 14px 0;
+    display:flex;align-items:center;gap:8px;
+  }
+  .pill{
+    display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;
+    background:rgba(18,22,30,.80);border:1px solid var(--line);border-radius:17px;
+    backdrop-filter:blur(8px);max-width:170px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto;}
+  .pill span{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .spacer{flex:1;}
+  .tbtn{
+    display:flex;align-items:center;justify-content:center;height:32px;padding:0 12px;
+    background:rgba(18,22,30,.80);border:1px solid var(--line);border-radius:16px;
+    font-size:11.5px;color:var(--dim);backdrop-filter:blur(8px);white-space:nowrap;
+  }
+  .tbtn.amber{color:var(--amber);}
+
+  .gap{flex:1;}
+
+  /* -------- 底部电台区 -------- */
+  .bottom{
+    position:relative;z-index:3;background:rgba(11,14,19,.92);
+    border-top:1px solid var(--line);
+    backdrop-filter:blur(10px);
+  }
+  .cats{display:flex;padding:2px 8px 0;}
+  .cat{padding:8px 12px 6px;text-align:center;}
+  .cat span{font-size:12.5px;color:var(--dim);display:block;}
+  .cat .bar{width:18px;height:2px;border-radius:1px;background:transparent;margin:5px auto 0;}
+  .cat.on span{color:var(--text);font-weight:600;}
+  .cat.on .bar{background:var(--accent);}
+  .scroller{
+    display:flex;gap:8px;padding:6px 14px 16px;overflow:hidden;
+  }
+  .ch{
+    flex:0 0 auto;padding:9px 14px;border-radius:10px;background:var(--chip);
+    font-size:12.5px;color:var(--text);white-space:nowrap;line-height:1.25;
+    display:flex;flex-direction:column;align-items:flex-start;
+  }
+  .ch em{font-style:normal;font-size:8.5px;color:var(--amber);margin-top:3px;}
+  .ch.on{background:var(--accent);color:#fff;}
+  .ch.on em{color:rgba(255,255,255,.9);}
+
+  /* -------- 遮罩 -------- */
+  .mask{
+    position:absolute;inset:0;z-index:9;background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  }
+  .logo{
+    width:54px;height:54px;border-radius:14px;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:23px;font-weight:700;color:#fff;margin-bottom:14px;
+  }
+  .mname{font-size:16.5px;color:var(--text);text-align:center;padding:0 30px;}
+  .msub{font-size:9.5px;color:var(--text3);letter-spacing:2.2px;margin-top:6px;}
+  .ring{
+    width:30px;height:30px;margin-top:16px;border-radius:50%;
+    border:3px solid rgba(255,255,255,.10);border-top-color:var(--text3);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .mhint{font-size:10.5px;color:var(--text3);margin-top:14px;padding:0 34px;text-align:center;line-height:1.6;}
+  .ring.gone{display:none;}
+  .mhint.warn{color:#FF8A80;}
+
+  .foot{font-size:11.5px;color:var(--text3);text-align:center;line-height:1.9;max-width:760px;}
+  .foot code{color:var(--dim);background:#141922;padding:1px 6px;border-radius:4px;font-size:11px;}
+</style>
+</head>
+<body>
+
+<h1>直播电视台 · 鸿蒙版界面</h1>
+<div class="sub">ArkTS / ArkUI 原生 · 适配 HarmonyOS NEXT（Mate 90 Pro Max）</div>
+
+<div class="row">
+
+  <!-- 状态一：正常播放 -->
+  <div class="cell">
+    <div class="phone"><div class="screen">
+      <div class="video"><div class="vtag"><div class="big">CCTV-6</div><div class="small">MOVIE</div></div>
+        <div class="live"><i></i>LIVE</div>
+      </div>
+
+      <div class="top">
+        <div class="pill"><span class="dot"></span><span>CCTV-6 电影</span></div>
+        <div class="spacer"></div>
+        <div class="tbtn amber">登录</div>
+        <div class="tbtn">收起</div>
+      </div>
+
+      <div class="gap"></div>
+
+      <div class="bottom">
+        <div class="cats">
+          <div class="cat on"><span>央视</span><div class="bar"></div></div>
+          <div class="cat"><span>CGTN</span><div class="bar"></div></div>
+          <div class="cat"><span>卫视</span><div class="bar"></div></div>
+          <div class="cat"><span>数字</span><div class="bar"></div></div>
+        </div>
+        <div class="scroller">
+          <div class="ch">CCTV-4 中文国际</div>
+          <div class="ch">CCTV-5 体育</div>
+          <div class="ch on">CCTV-6 电影</div>
+          <div class="ch">CCTV-7 国防军事</div>
+          <div class="ch">CCTV-8 电视剧<em>VIP</em></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap"><b>① 正常播放</b><br>全屏画面 · 顶栏台名常驻 · 底部电台区可收起</div>
+  </div>
+
+  <!-- 状态二：切台过渡 -->
+  <div class="cell">
+    <div class="phone"><div class="screen">
+      <div class="video"><div class="vtag"><div class="big">CCTV-6</div><div class="small">MOVIE</div></div></div>
+      <div class="mask">
+        <div class="logo">直</div>
+        <div class="mname">CCTV-5 体育</div>
+        <div class="msub">SWITCHING</div>
+        <div class="ring"></div>
+        <div class="mhint">正在接入直播信号…</div>
+      </div>
+    </div></div>
+    <div class="cap"><b>② 切台过渡</b><br>干净遮罩顶住站点原始页面 · 视频一推帧立即淡出</div>
+  </div>
+
+  <!-- 状态三：VIP 拒播 -->
+  <div class="cell">
+    <div class="phone"><div class="screen">
+      <div class="video"><div class="vtag"><div class="big">▶</div><div class="small">NO SIGNAL</div></div></div>
+      <div class="mask">
+        <div class="logo">直</div>
+        <div class="mname">CCTV-8 电视剧</div>
+        <div class="msub">VIP ONLY</div>
+        <div class="ring gone"></div>
+        <div class="mhint warn">该频道为央视频 VIP 专享，登录会员账号后即可观看</div>
+      </div>
+    </div></div>
+    <div class="cap"><b>③ VIP 专享</b><br>站点不发流时换成一句人话 · 不让用户对着「▶」发愣</div>
+  </div>
+
+</div>
+
+<div class="foot">
+  配色与 Android / Windows 端同一套：底色 <code>#0B0E13</code> · 面板 <code>#12161E</code> · 信号红 <code>#FF4438</code>（红只表示「正在播放」）<br>
+  工程位置 <code>ysptv/harmony</code> · 用 DevEco Studio 打开即可编译出 .hap
+</div>
+
+</body>
+</html>
